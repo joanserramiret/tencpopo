@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>tencpopo · Google</title>
+<style>
+html, body { margin: 0; background: transparent; }
+#box { padding: 1px; }
+gmp-place-details-compact { width: 100%; border: 0; padding: 0; margin: 0; color-scheme: light; }
+</style>
+</head>
+<body>
+<!-- L'app tencpopo obre aquesta pàgina per ensenyar la targeta oficial de Google d'un lloc (Places UI Kit).
+     ?n=nom&lat=..&lng=..&l=ca|es|en   La clau (limitada a aquesta web) és a clau-google.js. -->
+<div id="box"></div>
+<script src="clau-google.js"></script>
+<script>
+(async () => {
+  const tell = (m) => window.ReactNativeWebView ? window.ReactNativeWebView.postMessage(JSON.stringify(m)) : console.log(m);
+  const none = (why) => tell({ t: 'none', why: String(why).slice(0, 200) });
+  const box = document.getElementById('box');
+  try {
+    const q = new URLSearchParams(location.search);
+    const name = (q.get('n') || '').slice(0, 100);
+    const lat = Number(q.get('lat')), lng = Number(q.get('lng'));
+    const lang = ['ca', 'es', 'en'].includes(q.get('l')) ? q.get('l') : 'es';
+    if (!window.TENCPOPO_GOOGLE_KEY) return none('sense clau');
+    if (!name || !(lat > 39.7 && lat < 40.2) || !(lng > 3.7 && lng < 4.4)) return none('sense lloc');
+
+    window.gm_authFailure = () => none('clau rebutjada');
+    await new Promise((ok, ko) => {
+      window.__tp = ok;
+      const s = document.createElement('script');
+      s.src = 'https://maps.googleapis.com/maps/api/js?' + new URLSearchParams({
+        key: window.TENCPOPO_GOOGLE_KEY, v: 'weekly', loading: 'async', callback: '__tp', language: lang, region: 'ES',
+      });
+      s.onerror = () => ko('sense xarxa');
+      document.head.append(s);
+    });
+    const { Place } = await google.maps.importLibrary('places');
+
+    // Només l'identificador del lloc (és l'única dada que es pot demanar i no té cost), en un quadre de ~150 m.
+    const dLat = 0.00135, dLng = 0.00175;
+    const { places } = await Place.searchByText({
+      textQuery: name,
+      fields: ['id'],
+      locationRestriction: { south: lat - dLat, north: lat + dLat, west: lng - dLng, east: lng + dLng },
+      maxResultCount: 1,
+      language: lang,
+    });
+    if (!places.length) return none('Google no el troba');
+
+    const el = document.createElement('gmp-place-details-compact');
+    el.setAttribute('orientation', 'horizontal');
+    el.innerHTML =
+      '<gmp-place-details-place-request></gmp-place-details-place-request>' +
+      '<gmp-place-content-config>' +
+      '<gmp-place-open-now-status></gmp-place-open-now-status>' +
+      '<gmp-place-type></gmp-place-type>' +
+      '<gmp-place-attribution></gmp-place-attribution>' +
+      '</gmp-place-content-config>';
+    el.querySelector('gmp-place-details-place-request').place = places[0].id;
+    el.addEventListener('gmp-error', () => none('error de Google'));
+    const size = () => { const h = box.getBoundingClientRect().height; if (h > 20) tell({ t: 'size', h }); };
+    el.addEventListener('gmp-load', () => { size(); setTimeout(size, 400); });
+    new ResizeObserver(size).observe(box);
+    box.append(el);
+  } catch (e) {
+    none(e && e.message || e);
+  }
+})();
+</script>
+</body>
+</html>
