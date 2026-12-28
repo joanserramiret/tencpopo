@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://oxfiamlqgeeukshxxihn.supabase.co https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/">
+<title>Revisión · tencpopo</title>
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="revisio.css">
+</head>
+<body>
+<header><div class="wrap top">
+<span class="brand"><img src="icon.png" alt=""><b>Revisión</b></span>
+<span class="quien" id="quien" hidden><button class="link" id="recargar" type="button">Actualizar</button><button class="link" id="salir" type="button">Salir</button></span>
+</div></header>
+<nav id="fichas" class="fichas" hidden></nav>
+<main class="wrap" id="cuerpo" aria-live="polite"><p class="nota">Cargando…</p></main>
+<div id="hoja" class="hoja" hidden></div>
+<div id="aviso" class="aviso" role="status" hidden></div>
+<noscript><p class="wrap">Esta página necesita JavaScript.</p></noscript>
+<script src="revisio.js" defer></script>
+</body>
+</html>
